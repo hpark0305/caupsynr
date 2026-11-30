@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Trauma Stress Lab · Mental Health Research Lab · Chung-Ang University{% endblock %}
+{% block title %}Trauma Stress Lab · 중앙대학교 정신건강간호 트라우마 스트레스 연구실{% endblock %}
+{% block description %}중앙대학교 적십자간호대학 정신건강간호연구실(트라우마 스트레스 연구실, 지도교수 최윤정). 정신간호, 재난 트라우마·PTSD, 뉴로피드백, 시뮬레이션 교육, 디지털 정신건강 중재를 연구합니다. Trauma Stress Lab, Chung-Ang University.{% endblock %}
 {% block body_class %}page-home{% endblock %}
 
 {% block content %}
@@ -214,7 +215,7 @@
         <img class="lab-card-photo" src="{{ url_for('static', filename=professor.photo) }}" alt="{{ professor.name }}">
         <div class="lab-card-body">
           <div class="lab-card-role">Principal Investigator</div>
-          <div class="lab-card-name">{{ professor.name }}</div>
+          <div class="lab-card-name">{{ professor.name }}{% if professor.name_kr %} <span lang="ko">({{ professor.name_kr }})</span>{% endif %}</div>
           <div class="lab-card-sub">{{ professor.title }}</div>
           <p class="lab-card-text">{{ professor.bio[:170] }}{% if professor.bio|length > 170 %}…{% endif %}</p>
         </div>
@@ -225,7 +226,7 @@
         <img class="lab-card-photo" src="{{ url_for('static', filename=m.image) }}" alt="{{ m.name }}">
         <div class="lab-card-body">
           <div class="lab-card-role">Ph.D. Student</div>
-          <div class="lab-card-name">{{ m.name }}</div>
+          <div class="lab-card-name">{{ m.name }}{% if m.name_kr %} <span lang="ko">({{ m.name_kr }})</span>{% endif %}</div>
           <p class="lab-card-text">{{ m.interest }}</p>
         </div>
       </article>
@@ -235,7 +236,7 @@
         <img class="lab-card-photo" src="{{ url_for('static', filename=m.image) }}" alt="{{ m.name }}">
         <div class="lab-card-body">
           <div class="lab-card-role">M.A. Student</div>
-          <div class="lab-card-name">{{ m.name }}</div>
+          <div class="lab-card-name">{{ m.name }}{% if m.name_kr %} <span lang="ko">({{ m.name_kr }})</span>{% endif %}</div>
           <p class="lab-card-text">{{ m.interest }}</p>
         </div>
       </article>

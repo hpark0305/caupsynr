@@ -3,34 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Trauma Stress Lab · Mental Health Research · Chung-Ang University{% endblock %}</title>
-  <meta name="description" content="{% block description %}Trauma Stress Lab (TSL) — a mental health research lab at Chung-Ang University Red Cross College of Nursing. We advance disaster trauma, neurofeedback, simulation education, and digital mental health interventions.{% endblock %}">
-  <meta name="keywords" content="mental health lab, mental health research lab, mental health nursing, trauma stress lab, neurofeedback, psychiatric mental health nursing, disaster trauma, digital mental health, Chung-Ang University">
+  <title>{% block title %}Trauma Stress Lab · 중앙대학교 정신건강간호 트라우마 스트레스 연구실{% endblock %}</title>
+  <meta name="description" content="{% block description %}중앙대학교 적십자간호대학 정신건강간호연구실(트라우마 스트레스 연구실, Trauma Stress Lab, 지도교수 최윤정). 재난 트라우마, 뉴로피드백, 시뮬레이션 교육, 디지털 정신건강 중재를 연구합니다. A mental health research lab at Chung-Ang University Red Cross College of Nursing.{% endblock %}">
+  <meta name="keywords" content="트라우마 스트레스 연구실, 정신간호, 정신건강간호, 최윤정 교수, 중앙대학교 간호학과, 재난 트라우마, 뉴로피드백, 디지털 정신건강, trauma stress lab, mental health nursing, neurofeedback, disaster trauma, digital mental health, Chung-Ang University">
   <meta name="author" content="Trauma Stress Lab, Chung-Ang University">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="{{ request.url_root }}{% block canonical %}{% endblock %}">
-  <!-- Open Graph / social -->
+  {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
+  {% if naver_site_verification %}<meta name="naver-site-verification" content="{{ naver_site_verification }}">{% endif %}
+  <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <!-- Open Graph / social (also used by Naver, Kakao and Slack link previews) -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Trauma Stress Lab · Chung-Ang University">
+  <meta property="og:site_name" content="Trauma Stress Lab · 중앙대학교 정신건강간호연구실">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
   <meta property="og:title" content="{{ self.title() }}">
   <meta property="og:description" content="{{ self.description() }}">
-  <meta property="og:url" content="{{ request.url }}">
-  <meta property="og:image" content="{{ request.url_root }}static/images/cau.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- Structured data: research organization -->
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ site_url }}{{ url_for('static', filename='images/cau.jpg') }}">
+  <meta property="og:image:width" content="600">
+  <meta property="og:image:height" content="600">
+  <meta name="twitter:card" content="summary">
+  <!-- Structured data: research organization + website -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ResearchOrganization",
-    "name": "Trauma Stress Lab",
-    "alternateName": "TSL · Mental Health Research Lab",
-    "url": "{{ request.url_root }}",
-    "logo": "{{ request.url_root }}static/images/cau.jpg",
-    "parentOrganization": { "@type": "CollegeOrUniversity", "name": "Chung-Ang University" },
-    "department": "Red Cross College of Nursing",
-    "description": "Mental health research lab advancing disaster trauma, neurofeedback, simulation education, and digital mental health interventions.",
-    "knowsAbout": ["Mental health", "Trauma", "Neurofeedback", "Psychiatric nursing", "Disaster mental health", "Digital health"],
-    "address": { "@type": "PostalAddress", "addressLocality": "Seoul", "addressCountry": "KR" }
+    "@graph": [
+      {
+        "@type": "ResearchOrganization",
+        "@id": "{{ site_url }}/#organization",
+        "name": "Trauma Stress Lab",
+        "alternateName": ["TSL", "트라우마 스트레스 연구실", "중앙대학교 정신건강간호연구실", "중앙대학교 적십자간호대학 정신건강간호연구실"],
+        "url": "{{ site_url }}/",
+        "logo": "{{ site_url }}{{ url_for('static', filename='images/cau.jpg') }}",
+        "foundingDate": "2015",
+        "email": "caupsynr@gmail.com",
+        "telephone": "+82-2-820-5986",
+        "employee": {
+          "@type": "Person",
+          "name": "Yun-Jung Choi",
+          "alternateName": "최윤정",
+          "jobTitle": "Professor",
+          "email": "yunjungchoi@cau.ac.kr",
+          "url": "{{ site_url }}/team"
+        },
+        "parentOrganization": {
+          "@type": "CollegeOrUniversity",
+          "name": "Chung-Ang University Red Cross College of Nursing",
+          "alternateName": "중앙대학교 적십자간호대학",
+          "url": "https://www.cau.ac.kr/"
+        },
+        "description": "Mental health research lab advancing disaster trauma, neurofeedback, simulation education, and digital mental health interventions.",
+        "knowsAbout": ["Mental health", "Trauma", "PTSD", "Neurofeedback", "Psychiatric nursing", "Disaster mental health", "Simulation education", "Digital health"],
+        "address": { "@type": "PostalAddress", "addressLocality": "Seoul", "addressCountry": "KR" }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "{{ site_url }}/#website",
+        "url": "{{ site_url }}/",
+        "name": "Trauma Stress Lab",
+        "alternateName": "중앙대학교 정신건강간호연구실",
+        "inLanguage": ["en", "ko"],
+        "publisher": { "@id": "{{ site_url }}/#organization" }
+      }
+    ]
   }
   </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -100,7 +135,7 @@
       <div class="footer-brand">
         <strong>Trauma Stress Lab</strong>
         <p>Red Cross College of Nursing<br>Chung-Ang University, Seoul, South Korea</p>
-        <p style="margin-top:10px">중앙대학교 정신건강간호 연구실</p>
+        <p style="margin-top:10px" lang="ko">중앙대학교 적십자간호대학 정신건강간호연구실<br>트라우마 스트레스 연구실 · 지도교수 최윤정</p>
         <p class="footer-help" lang="ko">마음이 많이 힘들다면 혼자 견디지 마세요. 자살예방상담전화 <a href="tel:109">109</a> · 응급 상황은 <a href="tel:119">119</a></p>
       </div>
       <div class="footer-col">
