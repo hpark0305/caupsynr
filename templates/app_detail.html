@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ app.name }} · Apps · Trauma Stress Lab{% endblock %}
+{% block description %}{{ ((app.desc_kr or '') ~ ' ' ~ (app.desc_en or ''))|replace('\n', ' ')|trim|truncate(200, true, '…', 0) or (app.name ~ ' — Trauma Stress Lab, Chung-Ang University') }}{% endblock %}
 
 {% block content %}
 

@@ -218,6 +218,28 @@ def block_options_method():
 def inject_current_year():
     return {'current_year': datetime.now(timezone(timedelta(hours=9))).year}
 
+# Search-engine ownership tokens (Google Search Console / Naver Search Advisor,
+# "HTML tag" method). Only the content="..." value goes in the env var.
+GOOGLE_SITE_VERIFICATION = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
+NAVER_SITE_VERIFICATION = os.getenv("NAVER_SITE_VERIFICATION", "").strip()
+
+def site_base_url():
+    """Public origin for canonical/OG/sitemap URLs: the school domain once CANONICAL_HOST is set."""
+    if CANONICAL_HOST:
+        return f"https://{CANONICAL_HOST}"
+    return request.url_root.rstrip('/')
+
+@app.context_processor
+def inject_seo():
+    if not has_request_context():
+        return {}
+    base = site_base_url()
+    # Canonical drops the query string so ?page=… or tracking parameters never
+    # create duplicate URLs in the index.
+    return {'site_url': base, 'canonical_url': base + request.path,
+            'google_site_verification': GOOGLE_SITE_VERIFICATION,
+            'naver_site_verification': NAVER_SITE_VERIFICATION}
+
 @app.after_request
 def security_headers(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -1817,8 +1839,43 @@ def _articles_by_year():
 @app.route("/robots.txt")
 def robots_txt():
     # Public pages stay indexable; private areas are also marked noindex per response.
-    body = "User-agent: *\nDisallow: /portal\nDisallow: /api/\nDisallow: /login\nDisallow: /reset-password\n"
+    body = ("User-agent: *\nDisallow: /portal\nDisallow: /api/\nDisallow: /login\nDisallow: /reset-password\n"
+            f"\nSitemap: {site_base_url()}/sitemap.xml\n")
     return Response(body, mimetype='text/plain')
+
+# Public pages listed in sitemap.xml. Endpoints that do not exist in this build
+# (e.g. pages added on another branch) are skipped, so the list can run ahead of the code.
+SITEMAP_ENDPOINTS = ["home", "research", "team", "publications", "apps", "news", "participate",
+                     "join", "gallery", "contact", "site_privacy", "wardy_privacy",
+                     "neurobreeze_privacy", "mindmate_privacy"]
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    from xml.sax.saxutils import escape
+    base = site_base_url()
+    paths = []
+    for endpoint in SITEMAP_ENDPOINTS:
+        if endpoint in app.view_functions:
+            paths.append(url_for(endpoint))
+    try:
+        paths += [url_for('app_detail', key=a['key']) for a in APPS + load_extra_apps() if a.get('key')]
+    except Exception:
+        app.logger.exception('sitemap: app list unavailable')
+    try:
+        paths += [url_for('gallery_event', key=e['key']) for e in load_events() if e.get('key')]
+    except Exception:
+        app.logger.exception('sitemap: gallery list unavailable')
+    seen, rows = set(), []
+    for path in paths:
+        if path not in seen:
+            seen.add(path)
+            rows.append(f"  <url><loc>{escape(base + path)}</loc></url>")
+    body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(rows) + "\n</urlset>\n")
+    resp = Response(body, mimetype='application/xml')
+    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    return resp
 
 @app.route("/healthz")
 def healthz():
