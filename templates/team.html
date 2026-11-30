@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Team · Trauma Stress Lab | 중앙대 정신건강간호연구실{% endblock %}
-{% block description %}최윤정 교수와 박사·석사과정 연구원, 학부연구생, 졸업생을 소개합니다. Meet Professor Yun-Jung Choi and the researchers of the Trauma Stress Lab.{% endblock %}
+{% block title %}Team · 최윤정 교수 연구팀 | 중앙대 정신건강간호 트라우마 스트레스 연구실{% endblock %}
+{% block description %}중앙대학교 적십자간호대학 정신건강간호연구실(트라우마 스트레스 연구실) 구성원: 지도교수 최윤정, 박사·석사과정 연구원, 학부연구생(박현 등), 졸업생. Meet Professor Yun-Jung Choi and the researchers of the Trauma Stress Lab.{% endblock %}
 
 {% block content %}
 
@@ -9,6 +9,7 @@
     <span class="label">The people behind the research</span>
     <h1>Our Team</h1>
     <p>A multidisciplinary group of researchers dedicated to advancing mental health science and digital intervention.</p>
+    <p lang="ko">중앙대학교 적십자간호대학 정신건강간호연구실(트라우마 스트레스 연구실) · 지도교수 최윤정</p>
   </div>
 </div>
 
@@ -21,7 +22,7 @@
       </div>
       <div class="professor-info">
         <span class="label">Principal Investigator</span>
-        <h2>{{ professor.name }}</h2>
+        <h2>{{ professor.name }}{% if professor.name_kr %} <span lang="ko" style="white-space:nowrap">({{ professor.name_kr }} 교수)</span>{% endif %}</h2>
         <p class="professor-role">{{ professor.title }} · Red Cross College of Nursing, Chung-Ang University</p>
         <p>{{ professor.bio }}</p>
         <p style="color:var(--muted);font-size:.92rem;">Research interests include community mental health promotion, disaster trauma, neurofeedback-based interventions, and simulation-based nursing education using standardised patients.</p>
@@ -52,7 +53,7 @@
       <div class="member-card">
         <img class="member-photo" src="{{ url_for('static', filename=m.image) }}" alt="{{ m.name }}">
         <div class="member-degree">Ph.D. Student</div>
-        <div class="member-name">{{ m.name }}</div>
+        <div class="member-name">{{ m.name }}{% if m.name_kr %} <span lang="ko">({{ m.name_kr }})</span>{% endif %}</div>
         <div class="member-interest">{{ m.interest }}</div>
       </div>
       {% endfor %}
@@ -64,7 +65,7 @@
       <div class="member-card">
         <img class="member-photo" src="{{ url_for('static', filename=m.image) }}" alt="{{ m.name }}">
         <div class="member-degree">M.A. Student</div>
-        <div class="member-name">{{ m.name }}</div>
+        <div class="member-name">{{ m.name }}{% if m.name_kr %} <span lang="ko">({{ m.name_kr }})</span>{% endif %}</div>
         <div class="member-interest">{{ m.interest }}</div>
       </div>
       {% endfor %}
@@ -77,7 +78,7 @@
       <div class="member-card">
         <img class="member-photo" src="{{ url_for('static', filename=m.image) }}" alt="{{ m.name }}">
         <div class="member-degree">Undergraduate Intern</div>
-        <div class="member-name">{{ m.name }}</div>
+        <div class="member-name">{{ m.name }}{% if m.name_kr %} <span lang="ko">({{ m.name_kr }})</span>{% endif %}</div>
         <div class="member-interest">{{ m.interest }}</div>
       </div>
       {% endfor %}

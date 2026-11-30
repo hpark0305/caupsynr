@@ -1450,6 +1450,7 @@ def _delete_owned_rows(table, ids, redirect_endpoint, **redirect_kwargs):
 # ─── Site-wide ───────────────────────────────────────────────
 PROFESSOR = {
     "name":      "Yun-Jung Choi",
+    "name_kr":   "최윤정",
     "title":     "Professor",
     "bio":       "Professor Yun-Jung Choi is a nurse educator and researcher at the Red Cross College of Nursing, Chung-Ang University, Seoul, Korea.",
     "email":     "yunjungchoi@cau.ac.kr",
@@ -1476,7 +1477,7 @@ TEAM = {
         {"name": "Chae-Young Lee",  "interest": "Anxiety, PTSD, depression, suicide, addiction",                                       "image": "images/member-chaeyoung-placeholder.jpg"},
     ],
     "intern": [
-        {"name": "Hyun Park", "interest": "", "image": "images/member-placeholder.jpg"},
+        {"name": "Hyun Park", "name_kr": "박현", "interest": "", "image": "images/member-placeholder.jpg"},
         {"name": "Mi-So Kim", "interest": "", "image": "images/member-placeholder.jpg"},
     ],
     "alumni": [

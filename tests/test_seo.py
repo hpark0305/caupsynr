@@ -79,5 +79,13 @@ class SeoTests(unittest.TestCase):
         self.assertIn('<meta name="naver-site-verification" content="n-token">', html)
 
 
+    def test_korean_search_terms_are_visible_text(self):
+        team = self.get('/team').get_data(as_text=True)
+        for term in ('최윤정', '박현', '정신건강간호연구실', '트라우마 스트레스 연구실', '중앙대학교'):
+            self.assertIn(term, team)
+        home = self.get('/').get_data(as_text=True)
+        self.assertIn('지도교수 최윤정', home)  # footer, on every page
+
+
 if __name__ == '__main__':
     unittest.main()
