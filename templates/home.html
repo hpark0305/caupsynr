@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Trauma Stress Lab · 중앙대학교 정신건강간호 트라우마 스트레스 연구실{% endblock %}
-{% block description %}중앙대학교 적십자간호대학 정신건강간호연구실(트라우마 스트레스 연구실, 지도교수 최윤정). 정신간호, 재난 트라우마·PTSD, 뉴로피드백, 시뮬레이션 교육, 디지털 정신건강 중재를 연구합니다. Trauma Stress Lab, Chung-Ang University.{% endblock %}
+{% block title %}Trauma Stress Lab | 중앙대 최윤정 교수 연구실{% endblock %}
+{% block description %}중앙대학교 적십자간호대학 최윤정 교수가 이끄는 정신건강간호연구실(Trauma Stress Lab)입니다. 재난 트라우마·PTSD, 뉴로피드백, 간호 시뮬레이션 교육, 디지털 정신건강 중재를 연구합니다.{% endblock %}
 {% block body_class %}page-home{% endblock %}
 
 {% block content %}
@@ -62,7 +62,8 @@
         <span class="label" style="display:block;margin-bottom:14px;">About the Lab</span>
         <h2 class="tt-split" style="margin-bottom:20px;">Research at the intersection of trauma and digital health</h2>
         <p style="color:var(--muted);margin-bottom:14px;">The Trauma Stress Lab (TSL) at Chung-Ang University Red Cross College of Nursing has been operating since 2015. Our interdisciplinary team studies disaster trauma, community mental health, and develops evidence-based digital interventions.</p>
-        <p style="color:var(--muted);margin-bottom:28px;">We bridge the gap between academic research and practical tools — developing mobile apps and simulation programs that help healthcare workers and survivors recover from traumatic stress.</p>
+        <p style="color:var(--muted);margin-bottom:14px;">We bridge the gap between academic research and practical tools — developing mobile apps and simulation programs that help healthcare workers and survivors recover from traumatic stress.</p>
+        <p lang="ko" style="color:var(--muted);margin-bottom:28px;">중앙대학교 적십자간호대학 <a href="{{ url_for('team', _anchor='principal-investigator') }}" style="text-decoration:underline;">최윤정 교수</a>가 이끄는 트라우마 스트레스 연구실입니다.</p>
         <a href="{{ url_for('team') }}" class="btn btn-outline">Meet the Team</a>
       </div>
       <div class="about-focus">
