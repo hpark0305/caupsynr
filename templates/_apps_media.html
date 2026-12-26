@@ -1,0 +1,12 @@
+{% macro icon(name, cls='') -%}
+<svg class="lab-icon {{ cls }}" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='images/lab-icons.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro screens(a, eager=false) %}
+<div class="screens screens-{{ a.key }}{% if a.second %} pair{% endif %}"{% if not a.cover and a.gradient %} style="background:{{ a.gradient }}"{% endif %}>
+  {% if a.cover %}
+  <img src="{{ url_for('static', filename=a.cover) }}" alt="{{ a.alt }}" loading="{{ 'eager' if eager else 'lazy' }}">
+  {% if a.key == 'wardy' %}<span class="build-caption">개발 화면 · Preview</span>{% endif %}
+  {% if a.second %}<img src="{{ url_for('static', filename=a.second) }}" alt="{{ {'mindmate':'Mind Mate audio options','neurobreeze':'Guided breathing','mind_therapy':'Mind Therapy meditation menu'}[a.key] }}" loading="lazy">{% endif %}
+  {% else %}<span>{{ a.icon }}</span>{% endif %}
+</div>
+{% endmacro %}

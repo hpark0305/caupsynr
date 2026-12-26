@@ -1,97 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Apps · Trauma Stress Lab | 중앙대 정신건강간호연구실{% endblock %}
-{% block description %}연구실이 개발한 정신건강 앱: PLS, TLS, Mind Therapy, Wardy, NeuroBreeze, Mind Mate. Evidence-based mental health and nursing education apps.{% endblock %}
-
+{% block description %}Explore the Trauma Stress Lab’s apps for disaster support, nursing education and daily self-care. 중앙대학교 연구실의 앱과 사용 화면을 소개합니다.{% endblock %}
 {% block content %}
-
-<div class="page-hero">
-  <div class="container">
-    <span class="label">Digital Mental Health Tools</span>
-    <h1>Our Apps</h1>
-    <p>Evidence-based mobile applications developed by the Trauma Stress Lab to support mental health recovery for disaster survivors and healthcare workers.</p>
+<main class="catalogue container">
+  <header class="catalogue-head">
+    <div><span class="catalogue-tag">Trauma Stress Lab &nbsp; / &nbsp; {{ apps|length }} apps</span><h1>Our Apps</h1></div>
+    <p lang="ko">재난 현장과 병동, 일상에서 쓰는 앱을 만나보세요.<br>화면을 선택하면 사용 방법과 기능을 볼 수 있습니다.</p>
+  </header>
+  <div class="collection">
+    {% for app in apps %}
+    <a class="entry" href="{{ url_for('app_detail',key=app.key) }}">
+      {{ screens(app,loop.first) }}
+      <div class="entry-copy">
+        <span class="catalogue-tag">{{ icon(app.icon if app.cover else 'smartphone') }} {{ app.label or 'Application' }}</span>
+        <h2>{{ app.name }} {{ icon('arrow-up-right') }}</h2>
+        <p lang="ko">{{ app.desc_kr or app.full_name }}</p>
+        <p lang="en">{{ app.desc_en }}</p>
+      </div>
+    </a>
+    {% endfor %}
   </div>
-</div>
-
-<section>
-  <div class="container">
-
-    <div class="ri-grid">
-
-      {% for app in apps %}
-      <a href="{{ url_for('app_detail', key=app.key) }}" class="ri-card">
-        <div class="ri-card-top" style="background:{{ app.gradient }};">
-          <span class="ri-card-icon">{{ app.icon }}</span>
-        </div>
-        <div class="ri-card-body">
-          <span class="label">{{ app.label if app.label else 'Application' }}</span>
-          <h3>{{ app.name }}{% if app.full_name %} <span style="font-size:.75em;font-weight:500;color:var(--muted);">({{ app.full_name }})</span>{% endif %}</h3>
-          {% if app.tags %}
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-            {% for tag in app.tags[:2] %}
-            <span class="app-badge">{{ tag }}</span>
-            {% endfor %}
-          </div>
-          {% endif %}
-          <p class="ri-card-desc">
-            {{ (app.desc_en or '')[:110] }}{% if (app.desc_en or '')|length > 110 %}…{% endif %}
-          </p>
-          <span class="ri-read-more">Learn More →</span>
-        </div>
-      </a>
-      {% endfor %}
-
-      {% if session.get('researcher') %}
-      <div class="ri-card ri-card-new"
-           onclick="document.getElementById('new-app-modal').classList.add('open')">
-        <div class="ri-card-top">
-          <span class="ri-plus">＋</span>
-        </div>
-        <div class="ri-card-body">
-          <span class="label">Researcher</span>
-          <h3>New App</h3>
-          <p class="ri-card-desc">Add a new app entry to the lab's digital tools collection.</p>
-          <span class="ri-read-more">Add App</span>
-        </div>
-      </div>
-      {% endif %}
-
-    </div>
+  <div class="catalogue-foot">
+    <a class="btn btn-outline" href="{{ url_for('publications') }}">Related publications {{ icon('book-open') }}</a>
+    {% if session.get('researcher') %}
+    <button class="btn btn-primary" onclick="document.getElementById('new-app-modal').classList.add('open')">Add app</button>
+    {% endif %}
   </div>
-</section>
-
-<!-- Research basis stat row -->
-<div class="apps-stat-row">
-  <div class="container">
-    <div class="apps-stat-inner">
-      <div class="apps-stat-item">
-        <span class="apps-stat-num">6</span>
-        <span class="apps-stat-lbl">Apps Developed</span>
-      </div>
-      <div class="apps-stat-item">
-        <span class="apps-stat-num">RCT</span>
-        <span class="apps-stat-lbl">Evidence-based Design</span>
-      </div>
-      <div class="apps-stat-item">
-        <span class="apps-stat-num">10+</span>
-        <span class="apps-stat-lbl">Validation Studies</span>
-      </div>
-      <div class="apps-stat-item">
-        <span class="apps-stat-num">2015</span>
-        <span class="apps-stat-lbl">Research Since</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Research basis -->
-<section style="background:var(--surface2);">
-  <div class="container-sm" style="text-align:center;">
-    <span class="label" style="display:block;margin-bottom:12px;">Research-based</span>
-    <h2 style="margin-bottom:16px;">Apps built on clinical evidence</h2>
-    <p style="color:var(--muted);margin-bottom:28px;font-size:1.02rem;">Each application has undergone rigorous randomised controlled trials and pilot studies. Grounded in years of research on disaster trauma, neurofeedback, and psychological recovery.</p>
-    <a href="{{ url_for('publications') }}" class="btn btn-outline">See Related Publications</a>
-  </div>
-</section>
+</main>
 
 {% if session.get('researcher') %}
 <!-- New App Modal -->

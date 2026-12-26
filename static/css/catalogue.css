@@ -1,0 +1,70 @@
+.lab-icon {vertical-align:middle; flex:none; display:inline-block}
+.lab-icon.ri-card-icon {color:white; width:58px; height:58px}
+[data-theme=light] .apd-dl-btn {color:#fff}
+.apd-dl-text small {color:#d9d6ef}
+[data-theme=light] .theme-toggle .day, [data-theme=dark] .theme-toggle .night {display:none}
+.theme-toggle .lab-icon,.catalogue-tag .lab-icon,.availability .lab-icon,.back-apps .lab-icon {width:19px;height:19px}
+.catalogue {--sea:#69dbcc; padding-top:130px; padding-bottom:70px; word-break:keep-all; overflow-wrap:anywhere}
+[data-theme=light] .catalogue {--sea:#06675f}
+.catalogue-head,.catalogue-foot,.entry h2,.profile-strip {display:flex;align-items:center;justify-content:space-between;gap:24px}
+.catalogue-head {align-items:end; margin-bottom:44px}
+.catalogue h1 {font-size:clamp(3rem,6.2vw,5.1rem);letter-spacing:-.05em;line-height:1.05;margin:16px 0 0}
+.catalogue-tag,.back-apps,.availability a {display:inline-flex;align-items:center;gap:9px;color:var(--sea);font-weight:650}
+.catalogue-tag {font-size:.76rem;text-transform:uppercase;letter-spacing:.13em}
+.catalogue p {line-height:1.7;color:var(--fg-2);font-size:1rem}
+.catalogue p[lang=en] {font-size:.95rem;color:var(--fg-3);margin-top:10px}
+.collection {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:60px 40px}
+.entry {display:block;min-width:0}
+.entry:first-child,.detail .entry {grid-column:1/-1;display:grid;grid-template-columns:1.28fr 1fr;align-items:center;gap:4%;padding:32px 0 40px;border-block:1px solid var(--line-strong)}
+.entry-copy {padding:23px 0 0}
+.entry:first-child .entry-copy,.detail .entry-copy {padding:0}
+.entry h2 {font-size:clamp(1.7rem,2.8vw,2.3rem);color:var(--fg-1);margin:10px 0 14px;letter-spacing:-.035em}
+.entry h2 .lab-icon {color:var(--sea)}
+.entry:hover h2 .lab-icon {transform:translate(2px,-2px)}
+.catalogue a:focus-visible {outline:3px solid var(--sea);outline-offset:5px}
+.catalogue-foot {justify-content:center;margin-top:56px;flex-wrap:wrap}
+.screens {--paper:#c4e5dd;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:5%;aspect-ratio:1.87;overflow:hidden;border-radius:18px;font-size:4rem}
+.screens-mindmedi {--paper:#d3ebcf}
+.screens-mindmate {--paper:#f3dcd4}
+.screens-neurobreeze {--paper:#dbdbfa}
+.screens-wardy {--paper:#e3eaca}
+.screens-tls {--paper:#dce9c6}
+.screens-mind_therapy {--paper:#cee5fb}
+.screens img {width:90%;height:auto;border-radius:8px;box-shadow:0 8px 20px -9px #0b34394d}
+.screens-mindmedi img,.screens-wardy img {width:100%;height:100%;object-fit:cover}
+.screens-mindmedi {aspect-ratio:1500/690}
+.screens-wardy {aspect-ratio:16/9}
+.pair img {width:21%;border-radius:7% / 3.5%}
+.screens-mind_therapy img {width:26%}
+.work-card .screens {border-radius:0;aspect-ratio:1.86}
+.detail {padding-bottom:48px}
+.detail .entry {padding-block:40px}
+.back-apps {margin-bottom:28px}
+.detail h1 {font-size:clamp(2.4rem,4vw,3.6rem)}
+.detail h2 {font-size:1.18rem;letter-spacing:-.02em}
+.availability {margin-top:24px}
+.profile-strip {align-items:start;justify-content:start;gap:5%;padding-top:30px}
+.profile-strip dt {color:var(--sea);font-size:.85rem;font-weight:600;margin-bottom:5px}
+.profile-strip dd {margin:0;color:var(--fg-2)}
+@media(max-width:800px) {
+ .catalogue {padding-top:102px}
+ .collection,.entry:first-child,.detail .entry {grid-template-columns:1fr}
+ .entry:first-child,.detail .entry {gap:22px;padding-block:24px}
+ .collection {row-gap:36px}
+ .catalogue-head,.profile-strip {align-items:start; flex-direction:column;gap:15px}
+ .catalogue-head {margin-bottom:24px}
+ .catalogue p {font-size:.97rem}
+ .catalogue .entry h2 {margin-top:6px}
+}
+.screens {position:relative}
+.build-caption {position:absolute;top:10px;left:10px;color:#fff;background:#172e29;padding:4px 10px;font-size:.75rem;border-radius:6px}
+.entry .screens-wardy {aspect-ratio:1.87}
+.entry .screens-wardy img {object-fit:contain}
+.detail .screens-wardy {aspect-ratio:16/9}
+.detail .screens {align-self:center}
+.catalogue .entry p[lang=en],.apd-section p,.apd-section li {color:var(--fg-2)}
+#stores {scroll-margin-top:130px}
+
+.shore-view {max-width:780px;margin:0 auto 42px;text-align:center}
+.shore-view img {width:100%;border-radius:16px}
+.shore-view figcaption {margin-top:10px;color:var(--fg-2);font-size:.9rem}

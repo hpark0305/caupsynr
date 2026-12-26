@@ -14,7 +14,7 @@
       {% if session.get('researcher') %}
       <form action="{{ url_for('gallery_delete_event', key=event.key) }}" method="post"
             onsubmit="return confirm('Delete this entire event and all its photos?')">
-        <button type="submit" class="event-delete-btn">🗑 Delete Event</button>
+        <button type="submit" class="event-delete-btn">{{ icon('trash-2') }} Delete Event</button>
       </form>
       {% endif %}
     </div>
@@ -23,8 +23,8 @@
     <h1>{{ event.title }}</h1>
     {% if event.date or event.venue %}
     <div class="event-hero-meta">
-      {% if event.date %}<span>📅 {{ event.date }}</span>{% endif %}
-      {% if event.venue %}<span>📍 {{ event.venue }}</span>{% endif %}
+      {% if event.date %}<span>{{ icon('calendar-days') }} {{ event.date }}</span>{% endif %}
+      {% if event.venue %}<span>{{ icon('map-pin') }} {{ event.venue }}</span>{% endif %}
     </div>
     {% endif %}
     {% if event.description %}
@@ -44,7 +44,7 @@
       <form action="{{ url_for('gallery_event_upload', key=event.key) }}"
             method="post" enctype="multipart/form-data" id="ev-upload-form">
         <div class="ev-upload-area" id="ev-upload-zone">
-          <div class="ev-upload-icon">📷</div>
+          <div class="ev-upload-icon">{{ icon('camera') }}</div>
           <p class="ev-upload-title">Add Photos</p>
           <p class="ev-upload-sub">Drag &amp; drop or
             <label for="ev-photo-input" class="ev-upload-link">browse</label>
@@ -84,7 +84,7 @@
 
     {% else %}
     <div style="text-align:center;padding:72px 0;">
-      <div style="font-size:3rem;margin-bottom:16px;">🖼️</div>
+      <div style="font-size:3rem;margin-bottom:16px;">{{ icon('image') }}</div>
       <p style="font-size:1rem;font-weight:600;color:var(--dark);margin-bottom:6px;">No photos yet</p>
       {% if session.get('researcher') %}
       <p style="color:var(--muted);">Use the upload area above to add photos.</p>

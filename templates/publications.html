@@ -28,7 +28,7 @@
     <div id="section-articles">
       <!-- Search -->
       <div class="pub-search-wrap">
-        <input id="pub-search" type="text" placeholder="🔍  Search by title, author, or journal…" oninput="searchPubs(this.value)">
+        <input id="pub-search" type="text" placeholder="Search by title, author, or journal…" oninput="searchPubs(this.value)">
       </div>
       <!-- Year filter -->
       <div class="pub-filter" id="year-filter">
@@ -61,7 +61,7 @@
       <div class="copyright-grid">
         {% for item in copyrights %}
         <div class="copyright-item">
-          <div class="copyright-icon">📖</div>
+          <div class="copyright-icon">{{ icon('book-open') }}</div>
           <span>{{ item }}</span>
         </div>
         {% endfor %}

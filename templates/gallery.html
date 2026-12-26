@@ -38,7 +38,7 @@
         <img src="{{ url_for('gallery_photo', key=ev.key, filename=ev.cover_photo) }}"
              alt="{{ ev.title }}" loading="lazy">
         {% else %}
-        <div class="gallery-overlay-placeholder">📷</div>
+        <div class="gallery-overlay-placeholder">{{ icon('camera') }}</div>
         {% endif %}
         {% if ev.photo_count %}
         <span class="gallery-overlay-count">
@@ -56,7 +56,7 @@
     </div>
     {% else %}
     <div class="gallery-empty-state">
-      <div class="empty-icon">🖼️</div>
+      <div class="empty-icon">{{ icon('image') }}</div>
       <p style="font-size:1.05rem;font-weight:500;color:var(--dark);margin-bottom:6px;">No events yet</p>
       {% if session.get('researcher') %}
       <p style="color:var(--muted);">Click <strong>+ New Event</strong> above to create your first gallery.</p>

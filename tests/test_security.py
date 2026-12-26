@@ -1025,20 +1025,38 @@ class AppPagesTests(unittest.TestCase):
         self.client = portal.app.test_client()
 
     def test_new_app_pages_render_intro_sections(self):
-        for key, marker in (('wardy', '모듈과 단계별 레벨'), ('neurobreeze', 'KCT0010473'), ('mindmate', '일일 체크인')):
+        for key, marker in (('wardy', '모듈과 단계별 레벨'), ('neurobreeze', '뉴로피드백 명상'), ('mindmate', '일일 체크인')):
             with self.subTest(key=key):
                 body = self.client.get('/apps/' + key).get_data(as_text=True)
                 for text in ('주요 기능', '이렇게 사용합니다', '데이터는 이렇게 다룹니다', marker):
                     self.assertIn(text, body)
                 self.assertIn('/privacy/' + key, body)
 
-    def test_legacy_app_pages_unchanged(self):
-        body = self.client.get('/apps/pls').get_data(as_text=True)
-        self.assertIn('한국어 소개', body)
-        self.assertNotIn('주요 기능', body)
+    def test_bilingual_catalogue_and_screens(self):
+        index = self.client.get('/apps').get_data(as_text=True)
+        for app in portal.APPS:
+            path = '/apps/' + app['key']
+            with self.subTest(path=path):
+                self.assertIn('href="' + path + '"', index)
+                result = self.client.get(path)
+                self.assertEqual(result.status_code, 200)
+                body = result.get_data(as_text=True)
+                for field in ('desc_kr', 'desc_en', 'cover'):
+                    self.assertTrue(app[field])
+                    self.assertIn(app[field], body)
+                self.assertIn('lab-icons.svg#' + app['icon'], body)
+                for field in ('apple_url', 'privacy_url', 'support_url', 'dl_kr', 'dl_en'):
+                    if app.get(field):
+                        self.assertIn(app[field], body)
+                for field in ('cover', 'second'):
+                    if app.get(field):
+                        with self.client.get('/static/' + app[field]) as image:
+                            self.assertEqual(image.status_code, 200)
+                            self.assertTrue(image.mimetype.startswith('image/'))
 
-    def test_app_count_is_six_everywhere(self):
-        self.assertEqual(len(portal.APPS), 6)
+    def test_app_count_is_seven_everywhere(self):
+        self.assertEqual(len(portal.APPS), 7)
+        self.assertIn('7 apps', self.client.get('/apps').get_data(as_text=True))
         home = self.client.get('/').get_data(as_text=True)
         self.assertNotIn('Mental Health Apps', home)
         self.assertIn('Apps Developed', home)

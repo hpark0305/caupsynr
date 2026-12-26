@@ -1,3 +1,4 @@
+{% from '_apps_media.html' import icon, screens %}
 <!doctype html>
 <html lang="{% block page_lang %}en{% endblock %}">
 <head>
@@ -71,6 +72,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='vendor/gsap-3.12.5.min.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/reveal.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/catalogue.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}{% if request.endpoint and (request.endpoint.startswith('portal') or request.endpoint == 'api_docs') %} is-portal{% endif %}">
@@ -107,7 +109,7 @@
       <a href="{{ url_for('contact') }}"      {% if request.endpoint=='contact' %}class="active"{% endif %}>Contact</a>
       <a href="{{ url_for('login') }}"        class="nav-cta {% if request.endpoint=='login' %}active{% endif %}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:-2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Researcher Portal</a>
     </nav>
-    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">☀</button>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">{{ icon('sun','day') }}{{ icon('moon','night') }}</button>
     <button class="menu-btn" id="menu-btn" aria-label="Menu">☰</button>
   </div>
 </header>
@@ -182,7 +184,7 @@
   const themeToggle = document.getElementById('theme-toggle');
   function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
-    themeToggle.textContent = t === 'light' ? '🌙' : '☀';
+    themeToggle.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
     localStorage.setItem('theme', t);
   }
   applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');

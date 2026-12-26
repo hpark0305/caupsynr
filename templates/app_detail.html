@@ -4,45 +4,27 @@
 
 {% block content %}
 
-<!-- Back bar -->
-<div class="event-topbar">
-  <div class="container">
-    <a href="{{ url_for('apps') }}" class="event-back">← Back to Apps</a>
-  </div>
-</div>
 
-<!-- ── Hero ── -->
-<div class="apd-hero" style="background:{{ app.gradient }};">
-  <div class="apd-hero-inner">
-    <div class="apd-icon">{{ app.icon }}</div>
-    {% if app.label %}<p class="apd-label-text">{{ app.label }}</p>{% endif %}
-    <h1 class="apd-title">{{ app.name }}</h1>
-    {% if app.full_name %}<p class="apd-subtitle">{{ app.full_name }}</p>{% endif %}
-    {% if app.tags %}
-    <div class="apd-tags">
-      {% for tag in app.tags %}<span class="apd-tag">{{ tag }}</span>{% endfor %}
+<div class="container catalogue detail">
+  <a class="back-apps" href="{{ url_for('apps') }}">{{ icon('arrow-left') }} All apps</a>
+  <div class="entry">
+    {{ screens(app,true) }}
+    <div class="entry-copy">
+      <span class="catalogue-tag">{{ icon(app.icon if app.cover else 'smartphone') }} {{ app.label or 'Application' }}</span>
+      <h1>{{ app.name }}</h1>
+      <h2 lang="ko">{{ app.full_name }}</h2>
+      <p lang="ko">{{ app.desc_kr }}</p>
+      <p lang="en">{{ app.desc_en }}</p>
+      <div class="availability">
+        {% if app.apple_url %}<a href="{{ app.apple_url }}">App Store에서 보기 / View on the App Store {{ icon('arrow-up-right') }}</a>
+        {% elif app.support_url %}<a href="{{ app.support_url }}">iOS 1.0 · 출시 준비 중 / Support {{ icon('arrow-up-right') }}</a>
+        {% elif app.dl_kr %}<a href="#stores">원스토어 링크 / Store links ↓</a>
+        {% else %}<a href="{{ url_for('contact') }}">배포 여부 문의 / Ask about availability {{ icon('arrow-up-right') }}</a>{% endif %}
+      </div>
     </div>
-    {% endif %}
   </div>
+  {% if app.glance %}<dl class="profile-strip" lang="ko">{% for k,v in app.glance %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
 </div>
-
-{% if app.intro_kr %}
-<!-- ── Rich intro (new apps) ── -->
-<section class="apd-section">
-  <div class="container apd-intro">
-    <div>
-      <span class="label" style="display:block;margin-bottom:12px;">소개</span>
-      <p class="apd-lead" lang="ko">{{ app.intro_kr }}</p>
-      {% if app.desc_en %}<p class="apd-lead-en">{{ app.desc_en }}</p>{% endif %}
-    </div>
-    {% if app.glance %}
-    <dl class="apd-glance" aria-label="한눈에 보기">
-      {% for k, v in app.glance %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}
-    </dl>
-    {% endif %}
-  </div>
-</section>
-
 {% if app.features %}
 <section class="apd-section apd-section-alt">
   <div class="container">
@@ -50,10 +32,16 @@
       <span class="label" style="display:block;margin-bottom:12px;">Features</span>
       <h2>주요 기능</h2>
     </div>
+    {% if app.key == 'mindmedi' %}
+    <figure class="shore-view">
+      <img loading="lazy" src="{{ url_for('static', filename='images/apps/shore.webp') }}" alt="Mind Medi shoreline with a pet companion">
+      <figcaption lang="ko">반려동물과 함께 마을 해변을 탐험하는 모습</figcaption>
+    </figure>
+    {% endif %}
     <div class="apd-feat-grid">
       {% for f in app.features %}
       <div class="apd-feat">
-        <div class="apd-feat-icon" aria-hidden="true">{{ f.icon }}</div>
+        <div class="apd-feat-icon" aria-hidden="true">{{ icon(f.icon) }}</div>
         <h3>{{ f.title }}</h3>
         <p>{{ f.desc }}</p>
       </div>
@@ -99,81 +87,16 @@
 </section>
 {% endif %}
 
-{% if app.stores %}
-<section class="apd-section" style="text-align:center;">
-  <div class="container-sm">
-    <span class="label" style="display:block;margin-bottom:16px;">Download</span>
-    <h2 style="margin-bottom:28px;">앱 받기</h2>
-    <div class="apd-dl-row">
-      {% for st in app.stores %}
-      <a href="{{ st.url }}" target="_blank" rel="noopener" class="apd-dl-btn"><span class="apd-dl-text"><small>{{ st.store }}</small><strong>{{ st.label }}</strong></span></a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-{% endif %}
-
-<!-- ── English description ── -->
-{% if app.desc_en and not app.intro_kr %}
-<section class="apd-section">
-  <div class="container-sm" style="text-align:center;">
-    <p class="apd-desc">{{ app.desc_en }}</p>
-  </div>
-</section>
-{% endif %}
-
-<!-- ── Korean description ── -->
-{% if app.desc_kr and not app.intro_kr %}
-<section class="apd-section apd-section-alt">
-  <div class="container-sm" style="text-align:center;">
-    <span class="label" style="display:block;margin-bottom:12px;">한국어 소개</span>
-    <p class="apd-desc-kr">{{ app.desc_kr | e | replace('\n', '<br>') | safe }}</p>
-  </div>
-</section>
-{% endif %}
-
-<!-- ── Content images ── -->
-{% if app.content_img_kr or app.content_img_en %}
-<section class="apd-section">
-  <div class="container">
-    <div class="apd-img-grid">
-      {% if app.content_img_kr %}
-      <div class="apd-img-block">
-        <p class="apd-img-label">한글 버전 구성 내용</p>
-        <img src="{{ url_for('static', filename=app.content_img_kr) }}" alt="{{ app.name }} KR" class="apd-img">
-      </div>
-      {% endif %}
-      {% if app.content_img_en %}
-      <div class="apd-img-block">
-        <p class="apd-img-label">English Version</p>
-        <img src="{{ url_for('static', filename=app.content_img_en) }}" alt="{{ app.name }} EN" class="apd-img">
-      </div>
-      {% endif %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- ── Screenshot ── -->
-{% if app.screenshot %}
-<section class="apd-section apd-section-alt">
-  <div class="container-sm" style="text-align:center;">
-    <img src="{{ url_for('static', filename=app.screenshot) }}" alt="{{ app.name }}" class="apd-screenshot">
-  </div>
-</section>
-{% endif %}
-
 <!-- ── Download ── -->
 {% if app.dl_kr or app.dl_en %}
 <section class="apd-section" style="text-align:center;">
   <div class="container-sm">
     <span class="label" style="display:block;margin-bottom:16px;">Download</span>
-    <h2 style="margin-bottom:32px;">Available on One Store</h2>
+    <h2 style="margin-bottom:32px;"><span id="stores">ONE store links</span></h2>
     <div class="apd-dl-row">
       {% if app.dl_kr %}
       <a href="{{ app.dl_kr }}" target="_blank" rel="noopener" class="apd-dl-btn">
-        <span class="apd-dl-flag">🇰🇷</span>
+        <span class="apd-dl-flag">{{ icon('globe') }}</span>
         <span class="apd-dl-text">
           <small>One Store</small>
           <strong>한글판 다운로드</strong>
@@ -182,7 +105,7 @@
       {% endif %}
       {% if app.dl_en %}
       <a href="{{ app.dl_en }}" target="_blank" rel="noopener" class="apd-dl-btn">
-        <span class="apd-dl-flag">🌐</span>
+        <span class="apd-dl-flag">{{ icon('globe') }}</span>
         <span class="apd-dl-text">
           <small>One Store</small>
           <strong>ENG Ver. Download</strong>
