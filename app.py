@@ -1848,7 +1848,7 @@ def robots_txt():
 # (e.g. pages added on another branch) are skipped, so the list can run ahead of the code.
 SITEMAP_ENDPOINTS = ["home", "research", "team", "publications", "apps", "news", "participate",
                      "join", "gallery", "contact", "site_privacy", "wardy_privacy",
-                     "neurobreeze_privacy", "mindmate_privacy"]
+                     "neurobreeze_privacy", "mindmate_privacy", "mindmedi_privacy", "mindmedi_support"]
 
 @app.route("/sitemap.xml")
 def sitemap_xml():
@@ -2010,6 +2010,14 @@ def neurobreeze_privacy():
 @app.route("/privacy/mindmate")
 def mindmate_privacy():
     return render_template("mindmate_privacy.html")
+
+@app.route("/privacy/mindmedi")
+def mindmedi_privacy():
+    return render_template("mindmedi_privacy.html")
+
+@app.route("/support/mindmedi")
+def mindmedi_support():
+    return render_template("mindmedi_support.html")
 
 @app.route("/contact", methods=["GET","POST"])
 @limiter.limit('5 per minute', methods=['POST'])

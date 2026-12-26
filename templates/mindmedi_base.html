@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block page_lang %}ko{% endblock %}
+{% block head %}
+  <style>
+    .privacy-hero, .privacy-content { word-break: keep-all; overflow-wrap: anywhere; }
+    .privacy-content a { text-decoration: underline; }
+    @media (max-width: 560px) {
+      .privacy-hero { padding: 36px 0 24px; }
+      .privacy-hero h1 { font-size: clamp(1.6rem, 7vw, 2rem); }
+      .privacy-page { padding: 24px 0; }
+      .cookie-banner, .cookie-banner.show {
+        position: static; transform: none; margin: 16px auto;
+      }
+      .cookie-text { flex: auto; }
+    }
+  </style>
+{% endblock %}
