@@ -15,6 +15,13 @@ forwarded_allow_ips = "*"  # Render's proxy is the only route to the app; client
 # mid-request on 2026-11-04). Pages should stay far below this.
 timeout = 60
 
-# Default access log plus the response time in ms (%(M)s), so slow pages show
-# up in Render's logs without guessing from timestamps.
-access_log_format = '%(h)s %(l)s %(u)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s" %(M)sms'
+# Keep timing and paths without search queries or referring URLs.
+access_log_format = '%(h)s %(l)s %(u)s %(t)s "%(m)s %(U)s %(H)s" %(s)s %(b)s %(M)sms'
+
+
+def post_worker_init(worker):
+    import os
+    if os.getenv("RENDER_SERVICE_NAME") == "caupsynr-sg":
+        import threading
+        from relay_audit import monitor
+        threading.Thread(target=monitor, daemon=True, name="relay-audit").start()

@@ -696,7 +696,7 @@ class SecurityTests(unittest.TestCase):
             return response
         with patch.object(portal, '_USE_SUPABASE', True), patch.object(portal._requests, 'get', side_effect=fake_get):
             self.assertEqual(len(portal.sb('GET', 'mindmate_music_log', params='?select=*&order=date.desc')), 2345)
-            self.assertTrue(all(c['order'] == ['date.desc'] for c in calls))
+            self.assertTrue(all(c['order'] == ['date.desc,id.asc'] for c in calls))
             calls.clear()
             self.assertEqual(len(portal.sb('GET', 'wardy_events', params='?select=*&limit=1500')), 1500)
             self.assertEqual([c['limit'][0] for c in calls], ['1000', '500'])
@@ -1018,10 +1018,6 @@ class SecurityTests(unittest.TestCase):
                     self.assertNotIn('alert(1)', value)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class AppPagesTests(unittest.TestCase):
     """Public app intro pages and the unified app count."""
 
@@ -1154,3 +1150,87 @@ class PortalHomeLatencyTests(unittest.TestCase):
         self.assertLess(elapsed, sequential / 3, (elapsed, first_calls))
         # The data-collection panel is cached, so a reload issues fewer reads.
         self.assertLess(len(calls), first_calls - 10, (len(calls), first_calls))
+
+
+class AppIngestTests(unittest.TestCase):
+    def test_ambiguous_commit_is_read_before_retry(self):
+        row = {"id": "one", "state": "open"}
+        with patch.object(portal._requests, "post", side_effect=portal.requests.Timeout) as post, \
+             patch.object(portal, "_sb_get_paged", return_value=[dict(row)]) as read:
+            self.assertEqual(portal._save_app_log("test", "wardy_events", row, ""), [row])
+            post.assert_called_once()
+            read.assert_called_once()
+            read.return_value = [dict(row, state="changed")]
+            with self.assertRaises(ValueError):
+                portal._save_app_log("test", "wardy_events", row, "")
+            self.assertEqual(post.call_count, 2)
+
+    def test_retry_keeps_primary_key(self):
+        response = MagicMock()
+        response.status_code = 201
+        response.json.return_value = [{"id": "one"}]
+        with patch.object(portal._requests, "post", side_effect=[portal.requests.Timeout, response]) as post, \
+             patch.object(portal, "_sb_get_paged", return_value=[]), patch.object(portal.time, "sleep"):
+            saved = portal._save_app_log("test", "wardy_events", {"id": "one"}, "")
+            self.assertEqual(saved, [{"id": "one"}])
+            self.assertEqual([c.kwargs["json"]["id"] for c in post.call_args_list], ["one", "one"])
+
+    def test_permanent_failure_not_replayed(self):
+        response = portal.requests.Response()
+        response.status_code = 400
+        with patch.object(portal._requests, "post", return_value=response) as post:
+            with self.assertRaises(portal.requests.HTTPError):
+                portal._save_app_log("test", "wardy_events", {"id": "one"}, "")
+            post.assert_called_once()
+
+    def test_no_false_acknowledgement(self):
+        with portal.app.test_request_context():
+            for counts, code in [((1, 0, 1, 0), 422), ((1, 0, 0, 1), 503),
+                                 ((2, 1, 1, 0), 207), ((2, 2, 0, 0), 201)]:
+                res, status = portal._batch_response(*counts)
+                self.assertEqual(status, code)
+                self.assertEqual(res.get_json()["ok"], code == 201)
+
+    def test_sparse_upsert_does_not_write_stale_fields(self):
+        with patch.object(portal, "sb") as db:
+            portal._merge_upsert("mindmate_daily_survey", "one", {"is_five_days": "", "work_type": "night"})
+            db.assert_called_once()
+            self.assertNotIn("is_five_days", db.call_args.kwargs["data"])
+            self.assertTrue(db.call_args.kwargs["upsert"])
+
+    def test_replay_cannot_overwrite_a_later_commit(self):
+        row = {"id": "one", "state": "open"}
+        conflict = portal.requests.Response()
+        conflict.status_code = 409
+        with patch.object(portal._requests, "post", side_effect=[portal.requests.Timeout, conflict]) as post, \
+             patch.object(portal, "_sb_get_paged", side_effect=[[], [dict(row, state="new")]]), \
+             patch.object(portal.time, "sleep"):
+            with self.assertRaises(ValueError):
+                portal._save_app_log("test", "wardy_events", row, "resolution=merge-duplicates")
+            self.assertEqual(post.call_args.kwargs["headers"]["Prefer"], "return=representation")
+
+    def test_database_time_and_real_representation(self):
+        row = {"id": "one", "started_at": "2026-10-01T09:00:00+09:00", "alpha_power": 0.123456789}
+        stored = dict(row, started_at="2026-10-01T00:00:00+00:00", alpha_power=0.12345679)
+        self.assertEqual(portal._confirm_log([stored], row), [stored])
+        with self.assertRaises(ValueError):
+            portal._confirm_log([dict(stored, alpha_power=0.125)], row)
+
+    def test_no_ack_for_wrong_content_or_status(self):
+        response = MagicMock()
+        with patch.object(portal._requests, "post", return_value=response):
+            for status, state in [(302, "open"), (202, "open"), (201, "wrong")]:
+                response.status_code = status
+                response.json.return_value = [{"id": "one", "state": state}]
+                with self.assertRaises(ValueError):
+                    portal._save_app_log("test", "wardy_events", {"id": "one", "state": "open"}, "")
+
+    def test_batch_deadline_shared(self):
+        with portal.app.test_request_context(), patch.object(portal.time, "monotonic", side_effect=[1, 1, 47]):
+            self.assertEqual(portal._log_timeout(), 10)
+            with self.assertRaises(TimeoutError):
+                portal._log_timeout()
+
+
+if __name__ == '__main__':
+    unittest.main()

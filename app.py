@@ -908,7 +908,8 @@ _PAGE_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="db-page")
 
 def _sb_fetch_page(table, keep, want, offset):
     query = '?' + '&'.join(keep + [f'limit={want}', f'offset={offset}'])
-    r = _requests.get(f"{SUPABASE_URL}/rest/v1/{table}{query}", headers=_sb_headers(), timeout=10)
+    timeout = _log_timeout() if table in _APP_LOG_TABLES and has_request_context() and hasattr(g, "log_deadline") else 10
+    r = _requests.get(f"{SUPABASE_URL}/rest/v1/{table}{query}", headers=_sb_headers(), timeout=timeout)
     r.raise_for_status()
     return r.json() or []
 
@@ -932,6 +933,10 @@ def _sb_get_paged(table, params):
             limit = max(0, int(value))
         elif key == 'offset':
             start = max(0, int(value))
+        elif (table in _APP_LOG_TABLES and key == "order"
+              and value in ("received_at.desc", "date.desc")):
+            # Equal timestamps and dates otherwise straddle unstable page boundaries.
+            keep.append(part + ",id.asc")
         else:
             keep.append(part)
     if not any(p.startswith('order=') for p in keep):
@@ -962,6 +967,73 @@ def _sb_get_paged(table, params):
             break
     return rows
 
+_APP_LOG_TABLES = {
+    "wardy_events", "mindmate_music_log", "mindmate_daily_survey", "mindmate_app_open",
+    "neurobreeze_eeg", "neurobreeze_meditation", "neurobreeze_app_usage",
+}
+
+
+def _same_log_value(key, value, stored):
+    if value == stored:
+        return True
+    if value is None or stored is None:
+        return False
+    if key in ("updated_at", "started_at", "ended_at"):
+        return datetime.fromisoformat(value) == datetime.fromisoformat(stored)
+    if isinstance(stored, str) and isinstance(value, (bool, int, float)):
+        return str(value).lower() == stored
+    if isinstance(stored, (int, float)) and not isinstance(stored, bool):
+        # PostgreSQL REAL fields round the app's double-precision samples.
+        if "alpha" in key or key == "stability_score":
+            return math.isclose(float(value), stored, rel_tol=2e-7)
+        return float(value) == stored
+    return False
+
+
+def _confirm_log(rows, row):
+    if (not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict)
+            or not all(k in rows[0] and _same_log_value(k, v, rows[0][k]) for k, v in row.items())):
+        raise ValueError("Unconfirmed app record")
+    return rows
+
+
+def _log_timeout():
+    # Bound the whole request, including all batch entries, below Gunicorn's 60 s.
+    if not has_request_context():
+        return 10
+    if not hasattr(g, "log_deadline"):
+        g.log_deadline = time.monotonic() + 45
+    remaining = g.log_deadline - time.monotonic()
+    if remaining < 1:
+        raise TimeoutError("App request deadline exceeded")
+    return min(10, remaining / 2)
+
+
+def _save_app_log(url, table, row, prefer):
+    """Read back uncertain commits. Replays are insert-only, even after upserts."""
+    for attempt in range(2):
+        try:
+            response = _requests.post(url, headers=_sb_headers(prefer), json=row,
+                                      timeout=_log_timeout(), allow_redirects=False)
+            response.raise_for_status()
+            if response.status_code not in (200, 201):
+                raise ValueError("Unexpected insert response")
+            return _confirm_log(response.json(), row)
+        except requests.HTTPError as error:
+            status = error.response.status_code
+            if status not in (408, 429, 500, 502, 503, 504) and not (attempt and status == 409):
+                raise
+        except (requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+            pass
+        found = _sb_get_paged(table, f"?id=eq.{_q(row['id'])}&select=*&limit=1")
+        if found:
+            return _confirm_log(found, row)
+        if not attempt:
+            prefer = "return=representation"
+            time.sleep(0.5)
+    raise RuntimeError("App record unavailable")
+
+
 def sb(method, table, data=None, params="", upsert=False):
     if table not in _ALLOWED_TABLES:
         print(f"DB error: disallowed table '{table}'")
@@ -981,6 +1053,8 @@ def sb(method, table, data=None, params="", upsert=False):
                     d.setdefault("id", str(_uuid.uuid4()))
                 prefer = ("resolution=merge-duplicates,return=representation"
                           if upsert else "return=representation")
+                if table in _APP_LOG_TABLES:
+                    return _save_app_log(url, table, d, prefer)
                 r = _requests.post(url, headers=_sb_headers(prefer), json=d, timeout=10)
                 r.raise_for_status()
                 result = r.json()
@@ -3769,11 +3843,13 @@ def portal_all_sessions():
         sessions=session_list)
 
 def _batch_response(total, saved, invalid, failed):
-    """Shared response shape for the /api/* batch-ingest endpoints below.
-    ok is true only if nothing failed to *save* (invalid input doesn't count
-    against it, since retrying invalid input wouldn't help)."""
-    code = 201 if failed == 0 else (500 if failed == total else 207)
-    return jsonify({"ok": failed == 0, "total": total, "saved": saved,
+    """A 201 must mean that every submitted record was saved."""
+    complete = total > 0 and saved == total and not invalid and not failed
+    code = 201 if complete else (207 if saved else (503 if failed else 422))
+    if not complete:
+        app.logger.warning("Incomplete ingest %s saved=%d invalid=%d failed=%d",
+                           request.endpoint, saved, invalid, failed)
+    return jsonify({"ok": complete, "total": total, "saved": saved,
                      "invalid": invalid, "failed": failed}), code
 
 @app.route("/api/sessions", methods=["POST"])
@@ -3812,7 +3888,8 @@ def api_wardy_events():
     events = body if isinstance(body, list) else [body]
     saved = invalid = failed = 0
     for ev in events:
-        if not ev.get("state") or not ev.get("user_name"):
+        if (not isinstance(ev, dict) or not str(ev.get("state") or "").strip()
+                or not str(ev.get("user_name") or "").strip()):
             invalid += 1
             continue
         result = sb("POST", "wardy_events", data={
@@ -3841,7 +3918,7 @@ def api_neurobreeze_eeg():
     records = body if isinstance(body, list) else [body]
     saved = invalid = failed = 0
     for r in records:
-        if not r.get("user_name"):
+        if not isinstance(r, dict) or not str(r.get("user_name") or "").strip():
             invalid += 1
             continue
         sid = str(_uuid.uuid4())
@@ -3919,7 +3996,7 @@ def api_neurobreeze_meditation():
         return jsonify({"error":"Invalid payload"}), 400
     saved = invalid = failed = 0
     for r in records:
-        if not r.get("user_name"):
+        if not isinstance(r, dict) or not str(r.get("user_name") or "").strip():
             invalid += 1
             continue
         session_id = _nb_session_id(r.get("session_uuid"))
@@ -4101,15 +4178,15 @@ def _mindmate_payload():
     return body if isinstance(body, dict) else {}
 
 def _merge_upsert(table, row_id, fields, overwrite_always=("raw", "updated_at", "source")):
-    """부분 전송을 반영: 새 값이 비어있으면 기존 값을 유지한 채 upsert.
-    raw/updated_at은 항상 최신 값으로 덮어씀."""
-    existing = sb("GET", table, params=f"?id=eq.{_q(row_id)}&select=*")
-    merged = dict(existing[0]) if existing else {}
+    """PostgREST and SQLite merge only submitted columns on conflict.
+    Omitting empty fields avoids overwriting concurrent partial submissions.
+    """
+    merged = {}
     for k, v in fields.items():
         if k in overwrite_always or v not in (None, ""):
             merged[k] = v
     merged["id"] = row_id
-    merged["updated_at"] = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%dT%H:%M:%S")
+    merged["updated_at"] = datetime.now(timezone.utc).isoformat()
     return sb("POST", table, data=merged, upsert=True)
 
 @app.route("/api/mindmate/followup", methods=["POST"])
